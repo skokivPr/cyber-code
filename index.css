@@ -1312,7 +1312,7 @@ html {
 }
 
 .info-card {
-    background: var(--panel-bg);
+    background: var(--bg-tertiary);
     border: 1px solid var(--border-color);
     padding: 17px;
     transition: all 0.2s;
@@ -1334,219 +1334,314 @@ html {
 }
 
 .load-archive-modal .modal-body {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    display: flex;
+    flex-direction: column;
     gap: 0.125rem;
-    align-content: start;
     padding: 0.125rem;
-    margin: 0.125rem;
-}
-
-.load-archive-modal .load-archive-hint {
-    grid-column: 1 / -1;
-    padding: 0.5rem;
-    font-size: 0.82rem;
-    line-height: 1.45;
-    color: var(--text-muted);
-    border-bottom: 1px solid var(--border-color);
-    box-shadow: var(--shadow-drop);
-    background: var(--bg-tertiary);
-}
-
-.load-archive-modal .project-card-clickable {
     margin: 0;
-    position: relative;
 }
 
-.load-archive-modal .delete-btn-container {
-    position: absolute;
-    top: 11px;
-    right: 5px;
-    z-index: 2;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    line-height: 0;
-    box-shadow: var(--shadow-inset);
-    overflow: hidden;
-    padding: 0.125rem;
-    border: 1px solid var(--border-color);
-    background: var(--bg);
-    transition: var(--transition-ui);
-
-    &:hover {
-        border-color: var(--border-color-hover);
-    }
-}
-
-.load-archive-modal .archive-card {
-    padding: 0;
-    max-height: 118px;
-    overflow: hidden;
-    justify-content: stretch;
-    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.load-archive-modal .archive-card-top {
+.load-archive-modal .archive-toolbar {
     display: flex;
     align-items: stretch;
-    gap: 0;
-    min-height: 64px;
-    padding: 12px 40px 10px 12px;
-    background: var(--bg-tertiary);
+    gap: 0.4rem;
+    padding-bottom: 1.65rem;
     border-bottom: 1px solid var(--border-color);
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-    background-image: var(--bg-mode);
 }
 
-.load-archive-modal .archive-card-icon {
+.load-archive-modal .archive-search-bg,
+.load-archive-modal .archive-count-bg,
+.load-archive-modal .archive-row-bg,
+.load-archive-modal .archive-source-bg,
+.load-archive-modal .archive-delete-bg {
+    box-shadow: var(--shadow-inset);
+    padding: 0.125rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-color);
+    box-sizing: border-box;
+    transition: border-color 0.18s ease;
+}
+
+.load-archive-modal .archive-search-bg {
+    flex: 1;
+    display: flex;
+}
+
+.load-archive-modal .archive-count-bg {
     flex-shrink: 0;
-    width: 40px;
+    display: flex;
+}
+
+.load-archive-modal .archive-row-bg {
+    width: 100%;
+    display: block;
+}
+
+.load-archive-modal .archive-row-bg:hover {
+    border-color: var(--border-color-hover);
+}
+
+.load-archive-modal .archive-source-bg {
+    flex-shrink: 0;
+    display: inline-flex;
+}
+
+.load-archive-modal .archive-delete-bg {
+    flex-shrink: 0;
+    padding: 0.125rem;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.load-archive-modal .archive-delete-bg:hover {
+    border-color: var(--border-color-hover);
+}
+
+.load-archive-modal .archive-search-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.load-archive-modal .archive-search-icon {
+    position: absolute;
+    left: 0.65rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.load-archive-modal .archive-search-input {
+    width: 100%;
+    padding: 0.45rem 0.65rem 0.45rem 2rem;
+    font-size: 0.82rem;
+    font-family: var(--font-family);
+    color: var(--text-color);
+    background: var(--bg);
+    border: 1px solid var(--border-color);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.load-archive-modal .archive-search-input:focus {
+    border-color: var(--border-color-hover);
+    box-shadow: var(--shadow-inset);
+    background: var(--hover-bg);
+}
+
+.load-archive-modal .archive-count {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    font-size: 0.74rem;
+    font-weight: 700;
+    font-family: var(--font-family);
+    color: var(--text-muted);
+    padding: 0.5rem 0.6rem;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: var(--shadow-drop);
+}
+
+.load-archive-modal .archive-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.load-archive-modal .archive-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.65rem;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-drop);
+    transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.load-archive-modal .archive-row:hover {
+    background: var(--hover-bg);
+    border-color: var(--border-color-hover);
+    box-shadow: var(--shadow-drop);
+}
+
+.load-archive-modal .archive-row-source {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-right: 10px;
     background: var(--panel-bg);
     border: 1px solid var(--border-color);
-    color: var(--warning-color);
-    font-size: 1.1rem;
-    box-shadow: var(--shadow-inset);
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.load-archive-modal .archive-card-icon i {
-    font-size: 1.5rem;
+    font-size: 1.15rem;
+    transition: border-color 0.18s ease, color 0.18s ease;
 }
 
 .load-archive-modal .archive-card-source--github i {
-    color: var(--text-color);
+    color: var(--text-muted);
+    transition: var(--transition-ui);
 }
 
 .load-archive-modal .archive-card-source--local i {
     color: var(--text-muted);
-    opacity: 0.85;
 }
 
-.load-archive-modal .archive-card-meta {
+.load-archive-modal .archive-row:hover .archive-row-source {
+    border-color: var(--border-color-hover);
+}
+
+.load-archive-modal .archive-row:hover .archive-row-source i {
+    color: var(--text-color);
+}
+
+.load-archive-modal .archive-row-main {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 6px;
+    gap: 0.3rem;
 }
 
-.load-archive-modal .archive-card-category {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.65rem;
+.load-archive-modal .archive-row-name {
+    font-size: 0.92rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    line-height: 1.2;
-    transition: color 0.2s ease;
-}
-
-.load-archive-modal .archive-card-category-icon {
-    font-size: 0.85rem;
-    opacity: 0.75;
-    flex-shrink: 0;
-}
-
-.load-archive-modal .archive-card-time {
-    font-size: 0.7rem;
     font-family: var(--font-family);
     color: var(--text-color);
-    opacity: 0.9;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.18s ease;
+}
+
+.load-archive-modal .archive-row:hover .archive-row-name {
+    color: var(--highlight-color);
+}
+
+.load-archive-modal .archive-row-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: space-between;
+}
+
+.load-archive-modal .archive-row-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    transition: color 0.2s ease, opacity 0.2s ease;
-}
-
-.load-archive-modal .archive-card-time i {
+    gap: 0.3rem;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border: 1px solid var(--border-color);
+    background: var(--bg-tertiary);
     color: var(--text-muted);
-    font-size: 0.65rem;
-    transition: color 0.2s ease;
+    line-height: 1.3;
 }
 
-.load-archive-modal .archive-card-bottom {
-    flex: 1;
+.load-archive-modal .archive-row-badge--github {
+    color: var(--vs-vi-color);
+    border-color: rgba(var(--rgba-vs-vi-color), 0.35);
+    background: var(--vs-vi-bg);
+}
+
+.load-archive-modal .archive-row-date {
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
+    align-items: flex-end;
+    gap: 0.2rem;
+    font-family: var(--font-family);
+    padding-right: 0.25rem;
+}
+
+.load-archive-modal .archive-row-date-day {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.load-archive-modal .archive-row-date-time {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.load-archive-modal .archive-row-actions {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+}
+
+#modal-container .load-archive-modal .archive-delete-bg .archive-row-delete {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    margin: 0;
+    letter-spacing: 0;
+    line-height: 1;
+    display: flex;
+    align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 0 0.5rem;
-    min-height: 0;
-    transition: background-color 0.2s ease;
-    align-items: flex-start;
-    background-color: var(--bg-primary);
-}
-
-.load-archive-modal .archive-card:hover .archive-card-bottom {
-    background-color: var(--bg-color);
-
-}
-
-.load-archive-modal .archive-card.project-card-clickable:hover {
-    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-muted);
     box-shadow: var(--shadow-drop);
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.load-archive-modal .archive-card.project-card-clickable:hover .archive-card-top {
-    background-color: var(--hover-bg);
-    border-bottom-color: var(--highlight-color);
+#modal-container .load-archive-modal .archive-row-source i,
+#modal-container .load-archive-modal .archive-delete-bg .archive-row-delete i {
+    font-size: 1rem;
+    line-height: 1;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.load-archive-modal .archive-card.project-card-clickable:hover .archive-card-icon {
+#modal-container .load-archive-modal .archive-delete-bg .archive-row-delete:hover {
+    color: var(--danger-color);
     background: var(--hover-bg);
-    color: var(--highlight-color);
+    border-color: var(--border-color-hover);
+}
+
+#modal-container .load-archive-modal .archive-delete-bg .archive-row-delete:hover i {
+    color: var(--danger-color);
+}
+
+#modal-container .load-archive-modal .archive-delete-bg .archive-row-delete:active {
+    color: var(--text-muted);
+    background: var(--bg-tertiary);
+    border-color: var(--border-color);
     box-shadow: var(--shadow-inset);
 }
 
-.load-archive-modal .archive-card.project-card-clickable:hover .archive-card-category {
-    color: var(--text-color);
-}
-
-.load-archive-modal .archive-card.project-card-clickable:hover .archive-card-time {
-    color: var(--text-color);
-    opacity: 1;
-}
-
-.load-archive-modal .archive-card.project-card-clickable:hover .archive-card-time i,
-.load-archive-modal .archive-card.project-card-clickable:hover .archive-card-date {
-    color: var(--highlight-color);
-}
-
-.load-archive-modal .archive-card-name {
-    font-size: 0.82rem;
-    font-weight: 700;
-    font-family: var(--font-family);
-    color: var(--text-color);
-    line-height: 1.25;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    word-break: break-word;
-    transition: color 0.2s ease;
-}
-
-.load-archive-modal .archive-card.project-card-clickable:hover .archive-card-name,
-.load-archive-modal .archive-card.project-card-clickable:active .archive-card-name {
-    color: var(--highlight-color);
-}
-
-.load-archive-modal .archive-card-date {
-    font-size: 0.68rem;
-    font-weight: 600;
+.load-archive-modal .archive-empty-filter {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    font-size: 0.85rem;
     color: var(--text-muted);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    text-align: right;
-    transition: color 0.2s ease;
+    background: var(--bg-tertiary);
+    border: 1px dashed var(--border-color);
 }
 
 .card-header {

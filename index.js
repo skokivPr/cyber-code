@@ -1351,48 +1351,88 @@ function loadProject() {
       return dateB - dateA;
     });
 
-    const listIntro = `<p class="load-archive-hint">Kliknij kartę, aby wczytać projekt do edytorów. <strong>Kosz</strong> — trwałe usunięcie z biblioteki.</p>`;
+    const esc = (s) =>
+      String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
 
-    const listHTML =
-      listIntro +
-      sortedProjects
-        .map((p) => {
-          const originalIndex = projects.findIndex((proj) => proj.id === p.id);
-          const modified = p.modified || p.created;
-          const category = p.category || "Website";
-          const sourceIcon = getArchiveSourceIconClass(p);
-          const sourceMod = p.fromGithub === true ? "github" : "local";
-          const sourceTitle = getArchiveSourceLabel(p);
-          const categoryIcon = getProjectCategoryIconClass(category);
-          const esc = (s) =>
-            String(s)
-              .replace(/&/g, "&amp;")
-              .replace(/</g, "&lt;")
-              .replace(/>/g, "&gt;");
-          const nameSafe = esc(p.name);
-          const categorySafe = esc(category);
-          return `
-                <div class="info-card project-card-clickable archive-card" onclick="loadProjectByIndex(${originalIndex})" onmouseenter="this.querySelector('.delete-btn-container').style.opacity='1'" onmouseleave="this.querySelector('.delete-btn-container').style.opacity='0'">
-                    <div class="archive-card-top">
-                        <div class="archive-card-icon archive-card-source--${sourceMod}" title="${esc(sourceTitle)}"><i class="${sourceIcon}" aria-hidden="true"></i></div>
-                        <div class="archive-card-meta">
-                            <span class="archive-card-category"><i class="${categoryIcon} archive-card-category-icon" aria-hidden="true"></i> ${categorySafe}</span>
-                            <span class="archive-card-time"><i class="fas fa-clock"></i> ${new Date(modified).toLocaleTimeString()}</span>
-                        </div>
-                    </div>
-                    <div class="archive-card-bottom">
-                        <div class="archive-card-name" title=${JSON.stringify(p.name)}>${nameSafe}</div>
-                        <div class="archive-card-date">${new Date(modified).toLocaleDateString()}</div>
-                    </div>
-                    <div class="delete-btn-container">
-                        <button class="btn btn-icon btn-danger" onclick="event.stopPropagation(); deleteProject(${originalIndex});" title="Usuń z biblioteki">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                </div>
-            `;
-        })
-        .join("");
+    const rowsHTML = sortedProjects
+      .map((p) => {
+        const originalIndex = projects.findIndex((proj) => proj.id === p.id);
+        const modified = p.modified || p.created;
+        const modDate = new Date(modified);
+        const dateStr = modDate.toLocaleDateString("pl-PL");
+        const timeStr = modDate.toLocaleTimeString("pl-PL", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        const category = p.category || "Website";
+        const sourceIcon = getArchiveSourceIconClass(p);
+        const sourceMod = p.fromGithub === true ? "github" : "local";
+        const sourceShort = p.fromGithub === true ? "GitHub" : "Lokalny";
+        const sourceTitle = getArchiveSourceLabel(p);
+        const categoryIcon = getProjectCategoryIconClass(category);
+        const nameSafe = esc(p.name);
+        const categorySafe = esc(category);
+        const searchKey = esc(`${p.name} ${category} ${sourceShort}`.toLowerCase());
+
+        return `
+          <div class="btn-bg archive-row-bg" data-search="${searchKey}">
+              <div class="archive-row project-card-clickable" onclick="loadProjectByIndex(${originalIndex})">
+                  <div class="btn-bg archive-source-bg">
+                      <div class="archive-row-source archive-card-source--${sourceMod}" title="${esc(sourceTitle)}">
+                          <i class="${sourceIcon}" aria-hidden="true"></i>
+                      </div>
+                  </div>
+                  <div class="archive-row-main">
+                      <div class="archive-row-name" title="${nameSafe}">${nameSafe}</div>
+                      <div class="archive-row-badges">
+                          <span class="archive-row-badge archive-row-badge--cat">
+                              <i class="${categoryIcon}" aria-hidden="true"></i> ${categorySafe}
+                          </span>
+                          <span class="archive-row-badge archive-row-badge--${sourceMod}">
+                              ${sourceShort}
+                          </span>
+                      </div>
+                  </div>
+                  <div class="archive-row-date">
+                      <span class="archive-row-date-day">${dateStr}</span>
+                      <span class="archive-row-date-time"><i class="fas fa-clock" aria-hidden="true"></i> ${timeStr}</span>
+                  </div>
+                  <div class="archive-row-actions">
+                      <div class="btn-bg archive-delete-bg">
+                          <button type="button" class="btn btn-icon btn-danger archive-row-delete" onclick="event.stopPropagation(); deleteProject(${originalIndex});" title="Usuń z biblioteki" aria-label="Usuń projekt ${nameSafe}">
+                              <i class="fas fa-trash" aria-hidden="true"></i>
+                          </button>
+                      </div>
+                  </div>
+              </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const listHTML = `
+      <div class="archive-toolbar">
+          <div class="btn-bg archive-search-bg">
+              <div class="archive-search-wrap">
+                  <i class="fas fa-search archive-search-icon" aria-hidden="true"></i>
+                  <input type="text" id="archive-search-input" class="archive-search-input" placeholder="Szukaj projektu po nazwie lub kategorii..." oninput="filterArchiveProjects(this.value)" autocomplete="off">
+              </div>
+          </div>
+          <div class="btn-bg archive-count-bg">
+              <div class="archive-count" id="archive-count-label">${sortedProjects.length} ${sortedProjects.length === 1 ? "projekt" : "projektów"}</div>
+          </div>
+      </div>
+      <div class="archive-list" id="archive-project-list">
+          ${rowsHTML}
+      </div>
+      <div class="archive-empty-filter" id="archive-empty-filter" style="display:none;">
+          Brak projektów pasujących do wyszukiwania.
+      </div>
+    `;
 
     showCustomModal(
       "Biblioteka projektów",
@@ -1403,6 +1443,30 @@ function loadProject() {
   } catch (e) {
     showNotification("Błąd listy projektów: " + e.message, "error");
     console.error("Load error:", e);
+  }
+}
+
+function filterArchiveProjects(query) {
+  const q = String(query || "").trim().toLowerCase();
+  const list = document.getElementById("archive-project-list");
+  if (!list) return;
+  const rows = list.querySelectorAll(".archive-row-bg");
+  let visible = 0;
+  rows.forEach((row) => {
+    const key = row.getAttribute("data-search") || "";
+    const match = !q || key.includes(q);
+    row.style.display = match ? "" : "none";
+    if (match) visible++;
+  });
+  const countEl = document.getElementById("archive-count-label");
+  if (countEl) {
+    countEl.textContent = q
+      ? `${visible} z ${rows.length}`
+      : `${rows.length} ${rows.length === 1 ? "projekt" : "projektów"}`;
+  }
+  const emptyEl = document.getElementById("archive-empty-filter");
+  if (emptyEl) {
+    emptyEl.style.display = visible === 0 ? "block" : "none";
   }
 }
 
